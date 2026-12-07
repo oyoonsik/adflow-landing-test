@@ -1,0 +1,316 @@
+﻿<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#142919">
+<title>호관원 패키지 찾기</title>
+<style>
+:root{font-family:system-ui,"Malgun Gothic",sans-serif;color:#f9f4da;background:#142919;font-synthesis:none;--mint:#d6f89e;--muted:#c3d5ba;--line:#637a5e}
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;background:radial-gradient(ellipse at 50% 0,#2f4930 0,transparent 62%),#142919}
+button,a{font:inherit}
+button:not(:disabled){cursor:pointer}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid #ffd276;outline-offset:3px}
+.shell{width:min(100% - 28px,680px);margin:auto;padding:20px 0 26px}
+.top,.board-header,.footer{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.kicker,.small-label{font-size:.85rem;font-weight:750}
+.kicker{color:var(--mint);letter-spacing:.08em}
+.top span:last-child{color:var(--muted);font-size:.85rem}
+h1,h2,p{margin:0}
+h1{font-size:clamp(2.2rem,9vw,4.2rem);line-height:1.06;letter-spacing:-.09em;margin:9px 0 14px}
+h2{font-size:clamp(1.4rem,6vw,2rem);letter-spacing:-.065em}
+.intro{color:var(--muted);line-height:1.5}
+.game{position:relative;margin-top:20px;border:1px solid var(--line);border-radius:20px;background:#223b27;overflow:hidden}
+.board-header{padding:14px 16px}
+.board{padding:12px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.card{position:relative;display:grid;place-items:center;min-width:0;min-height:clamp(65px,12svh,99px);padding:8px 3px;border:1px solid #63775d;border-radius:10px;background:#344c35;color:#f9f4da;touch-action:manipulation}
+.card:enabled:hover{background:#405b3f;border-color:var(--mint)}
+.card:enabled:active{transform:scale(.96)}
+.card{grid-auto-rows:auto;gap:8px;padding:6px;overflow:hidden;background:#f8f5e8;color:#203124}
+.card:enabled:hover{background:#f1f8da;color:#203124}
+.product-photo{width:100%;height:clamp(82px,24vw,156px);object-fit:contain;min-width:0}
+.product-photo.zoom{transform:scale(1.5)}
+.package{position:relative;z-index:1;padding:3px 0;font-size:clamp(.86rem,3.7vw,1.05rem);font-weight:800;line-height:1.25;word-break:keep-all}
+.direct-visit{margin-top:16px;min-height:54px;font-size:1.1rem}.actions .primary{order:-1}.status{min-height:2.2em;padding:0 16px 10px;color:var(--muted);font-size:.9rem}
+.actions{display:grid;gap:7px}
+.button{display:flex;justify-content:center;align-items:center;min-height:44px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:#334a34;color:#fff;text-decoration:none;font-weight:750}
+.primary{background:var(--mint);color:#172616;border-color:var(--mint)}
+.button:hover{filter:brightness(1.09)}
+.footer{align-items:flex-start;margin-top:12px;color:var(--muted);font-size:.82rem;flex-wrap:wrap}
+details summary{cursor:pointer}
+details p{margin-top:5px}
+@media(prefers-reduced-motion:reduce){.card:enabled:active{transform:none}}
+.consult{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:16px;padding:15px;background:#213b26;border:1px solid var(--line);border-radius:18px}
+.consult-photo{display:grid;place-items:center;margin:0;border-radius:10px;overflow:hidden;background:#fff}
+.consult-photo img{display:block;width:100%;max-height:280px;object-fit:contain}
+.consult-content fieldset{border:0;margin:0;padding:0;min-width:0;display:grid;gap:8px}
+.consult-content legend{font-size:1rem;font-weight:750;margin-bottom:9px}
+.consult-content label{display:flex;gap:9px;align-items:center;min-height:46px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;cursor:pointer}
+.consult-content label:has(input:checked){border-color:var(--mint);background:#375637}
+.consult-content input{width:19px;height:19px;accent-color:var(--mint)}
+.topic-help{margin:10px 0;color:var(--muted);line-height:1.55;font-size:.92rem}
+.consult-content .direct-visit{margin-top:10px}
+.optional-game{margin-top:14px}
+.optional-game>summary{padding:13px 15px;border:1px solid var(--line);border-radius:9px;font-weight:750}
+.optional-game .game{margin-top:10px}
+@media(max-width:520px){.consult{grid-template-columns:1fr;gap:12px}.consult-photo img{max-height:155px}}
+.claw-machine .board-header p{margin-top:5px;color:var(--muted)}
+.cabinet{position:relative;overflow:hidden;min-height:245px;padding-top:75px;background:linear-gradient(150deg,#20473c,#183124)}
+.claw-rail{position:absolute;inset:12px 12px auto;height:8px;border-radius:5px;background:#a5bca8}
+.claw{position:absolute;top:16px;left:calc(50% - 15px);width:30px;height:44px;z-index:1;pointer-events:none}
+.claw span{display:block;width:4px;height:25px;margin:auto;background:#d7e8d9}
+.claw::after{content:"";display:block;height:16px;border:4px solid var(--mint);border-bottom:0;border-radius:10px 10px 0 0}
+.claw img{position:absolute;top:42px;left:50%;translate:-50% 0;width:64px;height:54px;object-fit:contain;border-radius:5px;background:white}
+.card.lifted img{visibility:hidden}
+.result{position:absolute;inset:0;z-index:2;display:grid;align-content:center;justify-items:center;gap:8px;padding:10px;background:#183124f7;text-align:center}
+.result img{width:110px;height:65px;object-fit:contain;background:#fff;border-radius:8px}
+.result h3{margin:0;font-size:clamp(1.15rem,5vw,1.55rem)}
+.result .actions{width:min(100%,340px)}.result a[aria-disabled="true"]{opacity:.62}.product-link-note{font-size:.83rem;color:var(--muted);margin:0}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header>
+    <div class="top"><span class="kicker">호관원 프리미엄골드</span><span>사내용 데모</span></div>
+    <h1>무엇이 궁금하세요?</h1>
+  </header>
+  <section class="consult" aria-label="제품 상담">
+    <figure class="consult-photo"><img src="./img/hogwanwon.png" alt="호관원 프리미엄골드 제품 패키지"></figure>
+    <div class="consult-content">
+      <fieldset id="topics">
+        <legend>상담받고 싶은 내용을 골라주세요</legend>
+        <label><input type="radio" name="topic" value="price">가격이 궁금해요</label>
+        <label><input type="radio" name="topic" value="package">제품 구성이 궁금해요</label>
+        <label><input type="radio" name="topic" value="shipping">배송이 궁금해요</label>
+      </fieldset>
+      <p class="topic-help" id="topic-help" role="status">원하는 내용을 고르거나 바로 상담을 신청할 수 있어요.</p>
+      <a id="direct-visit" class="button primary direct-visit" target="_blank" rel="noopener noreferrer">상담 신청하기</a>
+    </div>
+  </section>
+  <details class="optional-game">
+    <summary>제품 뽑기 게임 해보기</summary>
+    <section class="game claw-machine" aria-labelledby="game-title">
+      <header class="board-header"><div><h2 id="game-title">제품 뽑기</h2><p>원하는 제품 사진을 한 번 눌러주세요.</p></div></header>
+      <div class="cabinet" id="cabinet">
+        <div class="claw-rail" aria-hidden="true"></div>
+        <div class="claw" id="claw" aria-hidden="true"><span></span><img id="claw-photo" alt="" hidden></div>
+        <div class="board" id="board" aria-label="뽑을 제품"></div>
+        <div class="result" id="result" hidden>
+          <img id="result-photo" alt="">
+          <h3 id="result-title" tabindex="-1"></h3>
+          <div class="actions">
+            <a id="visit" class="button primary" target="_blank" rel="noopener noreferrer"></a>
+            <p id="product-link-note" class="product-link-note" hidden>제품 페이지 주소 연결 준비 중입니다.</p>
+            <button id="start" class="button" type="button">다른 제품 뽑기</button>
+          </div>
+        </div>
+      </div>
+      <p class="status" id="feedback" role="status"></p>
+    </section>
+  </details>
+  <footer class="footer">
+    <span>상단 상담 버튼은 테스트 폼으로 연결됩니다.</span>
+    <details><summary>이 브라우저의 테스트 집계</summary><p id="metrics"></p></details>
+  </footer>
+</main>
+<script>
+(() => {
+  const campaign = {
+    product: '호관원',
+    productUrl: '',
+    photo: './img/hogwanwon.png',
+    // Set the company form URL. Set topicParam only if that form accepts and saves it.
+    url: 'https://oyoonsik.github.io/adflow-landing-test/consultation-form.html',
+    button: '상담 신청하기',
+    topicParam: '',
+  }
+  const topics = {
+    price: { label: '가격', help: '판매가와 현재 적용 가능한 혜택을 문의할 수 있어요.' },
+    package: { label: '제품 구성', help: '포장 단위와 제품 구성에 대해 문의할 수 있어요.' },
+    shipping: { label: '배송', help: '배송비와 예상 배송 일정에 대해 문의할 수 있어요.' },
+  }
+  const products = [
+    { name: '광동 메모리365', photo: './img/memory365.png', productUrl: '' },
+    { name: '녹황당 황칠', photo: './img/hwangchil.png', productUrl: '' },
+    { name: '광동 침향환', photo: './img/chimhyang.png', productUrl: '', zoom: true },
+  ]
+  const get = id => document.getElementById(id)
+  const board = get('board')
+  const start = get('start')
+  const cabinet = get('cabinet')
+  const claw = get('claw')
+  const clawPhoto = get('claw-photo')
+  const result = get('result')
+  const visit = get('visit')
+  const directVisit = get('direct-visit')
+  const metricsKey = 'package-finder-demo-v1:' + campaign.product
+  let counts = { started: 0, completed: 0, clicks: 0 }
+  try {
+    const saved = JSON.parse(localStorage.getItem(metricsKey))
+    for (const key of Object.keys(counts)) {
+      if (Number.isSafeInteger(saved?.[key]) && saved[key] >= 0) counts[key] = saved[key]
+    }
+  } catch {}
+
+  let picking = false
+  let selectedProduct = null
+  let selectedTopic = null
+
+  const links = [visit, directVisit]
+  links.forEach(link => link.addEventListener('click', () => { if (link.hasAttribute('href')) count('clicks') }))
+
+  function showProductLink(product) {
+    visit.textContent = product.name + ' 제품 보러가기'
+    if (product.productUrl) {
+      visit.href = product.productUrl
+      visit.removeAttribute('aria-disabled')
+    } else {
+      visit.removeAttribute('href')
+      visit.setAttribute('aria-disabled', 'true')
+    }
+    get('product-link-note').hidden = Boolean(product.productUrl)
+  }
+
+  function consultationUrl(base) {
+    const url = new URL(base)
+    if (selectedTopic && campaign.topicParam) url.searchParams.set(campaign.topicParam, selectedTopic.label)
+    return url.href
+  }
+
+  function updateConsultation() {
+    directVisit.href = consultationUrl(campaign.url)
+    directVisit.textContent = selectedTopic ? selectedTopic.label + ' 상담 신청' : campaign.button
+    if (selectedTopic) get('topic-help').textContent = selectedTopic.help
+
+  }
+
+  get('topics').addEventListener('change', event => {
+    if (Object.hasOwn(topics, event.target.value)) {
+      selectedTopic = topics[event.target.value]
+      updateConsultation()
+    }
+  })
+  updateConsultation()
+
+  function showMetrics() {
+    get('metrics').textContent = `시작 ${counts.started}회 · 완료 ${counts.completed}회 · 링크 클릭 ${counts.clicks}회`
+  }
+
+  function count(key) {
+    counts[key]++
+    try { localStorage.setItem(metricsKey, JSON.stringify(counts)) } catch {}
+    showMetrics()
+  }
+
+  function shuffle(list) {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1))
+      ;[list[i], list[j]] = [list[j], list[i]]
+    }
+    return list
+  }
+
+  const buttons = Array.from({ length: 3 }, () => {
+    const button = document.createElement('button')
+    button.type = 'button'
+    button.className = 'card'
+    button.disabled = false
+    const label = document.createElement('span')
+    label.className = 'package'
+    const photo = document.createElement('img')
+    photo.alt = ''
+    button.append(photo, label)
+    board.append(button)
+    button.addEventListener('click', () => select(button))
+    return button
+  })
+
+  let visibleProducts
+  function fillBoard() {
+    const distractions = shuffle([...products]).slice(0, 2)
+    const cards = shuffle([{ name: campaign.product, photo: campaign.photo, productUrl: campaign.productUrl }, ...distractions])
+    visibleProducts = cards
+    buttons.forEach((button, i) => {
+      const { name, photo, zoom } = cards[i]
+      button.children[0].className = zoom ? 'product-photo zoom' : 'product-photo'
+      setPhoto(button.children[0], photo)
+      button.children[1].textContent = name
+      button.dataset.product = name
+    })
+  }
+
+  function setPhoto(image, path) {
+    image.onerror = () => { image.hidden = true }
+    image.onload = () => { image.hidden = false }
+    image.hidden = true
+    image.src = path
+    if (image.complete && image.naturalWidth) image.hidden = false
+  }
+
+  async function animateClaw(button, product) {
+    if (!claw.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const frame = cabinet.getBoundingClientRect()
+    const card = button.getBoundingClientRect()
+    const x = card.left + card.width / 2 - frame.left - frame.width / 2
+    const y = Math.max(0, card.top - frame.top - 30)
+    const position = (left, top) => ({ transform: `translate(${left}px, ${top}px)` })
+    const travel = async (from, to, duration) => {
+      const animation = claw.animate([from, to], { duration, easing: 'ease-in-out', fill: 'forwards' })
+      try {
+        await animation.finished
+        claw.style.transform = to.transform
+      } finally {
+        animation.cancel()
+      }
+    }
+    await travel(position(0, 0), position(x, 0), 320)
+    await travel(position(x, 0), position(x, y), 260)
+    setPhoto(clawPhoto, product.photo)
+    button.classList.add('lifted')
+    await travel(position(x, y), position(x, 0), 400)
+  }
+
+  async function select(button) {
+    if (picking || selectedProduct) return
+    const product = visibleProducts[buttons.indexOf(button)]
+    picking = true
+    buttons.forEach(card => { card.disabled = true })
+    get('feedback').textContent = product.name + ' 패키지를 옮기는 중이에요.'
+    count('started')
+    try {
+      await animateClaw(button, product)
+    } catch {
+      // The selection still works if browser animation is interrupted.
+    } finally {
+      claw.style.transform = ''
+      clawPhoto.onload = null
+      clawPhoto.hidden = true
+      button.classList.remove('lifted')
+      selectedProduct = product
+      picking = false
+      setPhoto(get('result-photo'), product.photo)
+      get('result-title').textContent = product.name + ' 선택 완료'
+      get('feedback').textContent = ''
+      showProductLink(product)
+      result.hidden = false
+      get('result-title').focus({ preventScroll: true })
+      count('completed')
+    }
+  }
+
+  start.addEventListener('click', () => {
+    selectedProduct = null
+    result.hidden = true
+    fillBoard()
+    buttons.forEach(button => { button.disabled = false })
+    buttons[0].focus({ preventScroll: true })
+  })
+
+  showMetrics()
+  fillBoard()
+})()
+</script>
+</body>
+</html>
